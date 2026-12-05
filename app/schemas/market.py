@@ -1,0 +1,19 @@
+from typing import List, Optional
+from pydantic import BaseModel, Field
+
+
+class MarketOutcome(BaseModel):
+    name: str
+    price: float = Field(ge=0, le=1)
+    implied_probability: float = Field(ge=0, le=1)
+
+
+class Market(BaseModel):
+    id: str
+    question: str
+    outcomes: List[MarketOutcome]
+    volume: float = Field(ge=0)
+    liquidity: float = Field(ge=0)
+    end_date: Optional[str] = None
+    active: bool
+    closed: bool
