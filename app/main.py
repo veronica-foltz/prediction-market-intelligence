@@ -1,0 +1,22 @@
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Prediction Market Intelligence & Forecasting Platform",
+    description="Quantitative market analysis, probability forecasting, "
+                "and statistical model validation.",
+    version="0.1.0"
+)
+
+
+@app.get("/")
+def root():
+    return {
+        "name": "Prediction Market Intelligence & Forecasting Platform",
+        "version": "0.1.0",
+        "status": "running"
+    }
+
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    return {"status": "healthy"}
