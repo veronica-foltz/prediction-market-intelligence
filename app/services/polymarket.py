@@ -29,6 +29,11 @@ def normalize_market(raw_market: dict) -> Market:
     outcomes = raw_market["outcomes"]
     prices = raw_market["outcomePrices"]
 
+    token_ids = raw_market.get("clobTokenIds") or []
+
+    if isinstance(token_ids, str):
+        token_ids = json.loads(token_ids)
+
     if isinstance(outcomes, str):
         outcomes = json.loads(outcomes)
 
@@ -38,16 +43,26 @@ def normalize_market(raw_market: dict) -> Market:
     if len(outcomes) != len(prices):
         raise ValueError("Outcome and price counts do not match")
 
+    if token_ids and len(token_ids) != len(outcomes):
+        raise ValueError("Outcome and token counts do not match")
+    
     market_outcomes = []
 
-    for name, price in zip(outcomes, prices):
+    for index, (name, price) in enumerate(zip(outcomes, prices)):
         price = float(price)
+
+        token_id = (
+            str(token_ids[index])
+            if token_ids
+            else None
+        )
 
         market_outcomes.append(
             MarketOutcome(
                 name=name,
                 price=price,
-                implied_probability=calculate_implied_probability(price)
+                implied_probability=calculate_implied_probability(price),
+                token_id=token_id
             )
         )
 

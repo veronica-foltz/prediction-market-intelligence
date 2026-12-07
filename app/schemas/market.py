@@ -6,6 +6,7 @@ class MarketOutcome(BaseModel):
     name: str
     price: float = Field(ge=0, le=1)
     implied_probability: float = Field(ge=0, le=1)
+    token_id: Optional[str] = None
 
 
 class Market(BaseModel):
