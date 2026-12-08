@@ -1,5 +1,8 @@
 from fastapi import FastAPI
+
 from app.api.markets import router as markets_router
+from app.api.providers import router as providers_router
+
 
 app = FastAPI(
     title="Prediction Market Intelligence & Forecasting Platform",
@@ -8,10 +11,14 @@ app = FastAPI(
     version="0.1.0"
 )
 
+
 app.include_router(markets_router)
+app.include_router(providers_router)
+
 
 @app.get("/")
 def root():
+
     return {
         "name": "Prediction Market Intelligence & Forecasting Platform",
         "version": "0.1.0",
@@ -21,4 +28,5 @@ def root():
 
 @app.get("/health", tags=["Health"])
 def health_check():
+
     return {"status": "healthy"}
