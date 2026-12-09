@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api.markets import router as markets_router
 from app.api.providers import router as providers_router
 from app.api.storage import router as storage_router
+from app.api.analytics import router as analytics_router
 
 
 app = FastAPI(
@@ -16,6 +17,7 @@ app = FastAPI(
 app.include_router(markets_router)
 app.include_router(providers_router)
 app.include_router(storage_router)
+app.include_router(analytics_router)
 
 
 @app.get("/")
