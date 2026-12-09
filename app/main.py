@@ -5,6 +5,7 @@ from app.api.providers import router as providers_router
 from app.api.storage import router as storage_router
 from app.api.analytics import router as analytics_router
 from app.api.forecasting import router as forecasting_router
+from app.api.risk import router as risk_router
 
 
 app = FastAPI(
@@ -20,6 +21,7 @@ app.include_router(providers_router)
 app.include_router(storage_router)
 app.include_router(analytics_router)
 app.include_router(forecasting_router)
+app.include_router(risk_router)
 
 
 @app.get("/")
