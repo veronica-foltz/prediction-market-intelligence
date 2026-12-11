@@ -184,9 +184,9 @@ function App() {
     <div className="chart">
       <ResponsiveContainer width="100%" height={320}>
         <LineChart data={data}>
-          <CartesianGrid stroke="#25334a" strokeDasharray="3 3" />
-          <XAxis dataKey="period" stroke="#94a3b8" />
-          <YAxis domain={[0, 1]} stroke="#94a3b8" />
+          <CartesianGrid stroke="#262626" strokeDasharray="3 3" />
+          <XAxis dataKey="period" stroke="#737373" />
+          <YAxis domain={[0, 1]} stroke="#737373" />
           <Tooltip />
           <Legend />
           {keys.map((key, index) => (
@@ -194,7 +194,7 @@ function App() {
               key={key}
               type="monotone"
               dataKey={key}
-              stroke={["#38bdf8", "#22c55e", "#f59e0b"][index]}
+              stroke={["#4ade80", "#e5e5e5", "#fbbf24"][index]}
               strokeWidth={2}
               dot={false}
             />
@@ -509,22 +509,22 @@ function App() {
                         band: [result.lower_path[i], result.upper_path[i]],
                       }))}
                     >
-                      <CartesianGrid stroke="#25334a" />
-                      <XAxis dataKey="period" stroke="#94a3b8" />
-                      <YAxis domain={[0, 1]} stroke="#94a3b8" />
+                      <CartesianGrid stroke="#262626" />
+                      <XAxis dataKey="period" stroke="#737373" />
+                      <YAxis domain={[0, 1]} stroke="#737373" />
                       <Tooltip />
                       <Legend />
                       <Area
                         dataKey="band"
                         name="90% Simulation Band"
                         stroke="none"
-                        fill="#38bdf8"
+                        fill="#4ade80"
                         fillOpacity={0.15}
                       />
                       <Area
                         dataKey="mean"
                         name="Mean Probability"
-                        stroke="#38bdf8"
+                        stroke="#4ade80"
                         fill="none"
                         strokeWidth={3}
                       />
