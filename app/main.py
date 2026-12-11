@@ -7,6 +7,7 @@ from app.api.analytics import router as analytics_router
 from app.api.forecasting import router as forecasting_router
 from app.api.risk import router as risk_router
 from app.api.backtesting import router as backtesting_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(
@@ -14,6 +15,17 @@ app = FastAPI(
     description="Quantitative market analysis, probability forecasting, "
                 "and statistical model validation.",
     version="0.1.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
