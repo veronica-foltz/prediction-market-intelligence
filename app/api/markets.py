@@ -63,9 +63,16 @@ async def retrieve_market_history(
     except httpx.TimeoutException:
         raise HTTPException(504, "Market provider timed out")
 
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        raise HTTPException(502, "Unable to retrieve market history")
+    except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
+        print(f"Market history error: {error!r}")
 
+        if isinstance(error, httpx.HTTPStatusError):
+            print(f"Provider response: {error.response.text}")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve market history"
+        )
 
 @router.get("/analysis/{token_id}", response_model=HistoricalAnalysis)
 async def analyze_market_history(
