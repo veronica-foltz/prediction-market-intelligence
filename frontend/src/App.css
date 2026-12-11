@@ -384,3 +384,21 @@ footer {
     display: none;
   }
 }
+
+.metric strong {
+  font-size: clamp(16px, 2vw, 26px);
+}
+
+.metric:nth-child(2) strong {
+  font-size: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav-button {
+  color: #a3a3a3;
+}
+
+td:nth-child(3) {
+  white-space: nowrap;
+}
