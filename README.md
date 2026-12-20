@@ -15,7 +15,7 @@ MarketIntel integrates prediction market data from multiple providers with mathe
 
 ## Live Application
 
-- Live Dashboard — (https://prediction-market-intelligence.vercel.app/?utm_source=chatgpt.com)
+- Live Dashboard — https://prediction-market-intelligence.vercel.app/?utm_source=chatgpt.com 
 - [Source Code](https://github.com/veronica-foltz/prediction-market-intelligence)
 
 ## Key Features
