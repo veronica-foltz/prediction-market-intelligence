@@ -1,6 +1,3 @@
-correctly.
-
-I'll give you the README inside a raw Markdown code block instead. Use the Copy button and paste directly into GitHub's README editor.
 # Prediction Market Intelligence & Forecasting Platform (MarketIntel)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
