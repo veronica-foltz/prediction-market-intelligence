@@ -89,6 +89,8 @@ function App() {
 
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [marketLoading, setMarketLoading] = useState(false);
+  const [marketRefresh, setMarketRefresh] = useState(0);
   const [error, setError] = useState("");
 
   const run = async (action: () => Promise<any>) => {
@@ -112,31 +114,38 @@ function App() {
   };
 
   useEffect(() => {
-    if (page !== "Markets") return;
+    if (page !== "Markets") {
+      setMarketLoading(false);
+      return;
+    }
 
-    let cancelled = false;
-
-    setLoading(true);
+    const controller = new AbortController();
+    setMarketLoading(true);
     setError("");
     setMarkets([]);
 
-    getMarkets(provider)
+    getMarkets(provider, 30, controller.signal)
       .then((data) => {
-        if (!cancelled) setMarkets(data);
+        if (!controller.signal.aborted) setMarkets(data);
       })
-      .catch(() => {
-        if (!cancelled) {
-          setError("Unable to retrieve market data.");
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          const detail = err.response?.data?.detail;
+          setError(
+            typeof detail === "string"
+              ? `${detail}. Please retry in a moment.`
+              : err.code === "ECONNABORTED"
+                ? "The market data request timed out. Please retry."
+                : "Unable to reach the market data service. Please retry in a moment."
+          );
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!controller.signal.aborted) setMarketLoading(false);
       });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [provider, page]);
+    return () => controller.abort();
+  }, [provider, page, marketRefresh]);
 
   const changePage = (name: string) => {
     setPage(name);
@@ -252,7 +261,13 @@ function App() {
         </header>
 
         {error && <div className="error">{error}</div>}
-        {loading && <div className="loading">Processing request...</div>}
+        {marketLoading && page === "Markets" && (
+          <div className="loading" role="status">
+            Connecting to {provider === "polymarket" ? "Polymarket" : "Kalshi"}…
+            The first request after inactivity may take up to a minute to load.
+          </div>
+        )}
+        {loading && <div className="loading" role="status">Processing request...</div>}
 
         {page === "Markets" && (
           <>
@@ -271,6 +286,13 @@ function App() {
                   <option value="polymarket">Polymarket</option>
                   <option value="kalshi">Kalshi</option>
                 </select>
+
+                <button
+                  onClick={() => setMarketRefresh((value) => value + 1)}
+                  disabled={marketLoading || loading}
+                >
+                  {error ? "Retry" : "Refresh markets"}
+                </button>
 
                 <div className="search">
                   <Search size={18} />
@@ -294,6 +316,9 @@ function App() {
                   </thead>
 
                   <tbody>
+                    {!marketLoading && !error && filtered.length === 0 && (
+                      <tr><td colSpan={4}>No matching markets available.</td></tr>
+                    )}
                     {filtered.map((market) => (
                       <tr key={`${market.provider}-${market.id}`}>
                         <td>
@@ -317,7 +342,7 @@ function App() {
                           {market.provider === "polymarket" &&
                           market.outcomes[0]?.token_id ? (
                             <button
-                              disabled={loading}
+                              disabled={loading || marketLoading}
                               onClick={() =>
                                 loadMarketHistory(
                                   market.outcomes[0].token_id!

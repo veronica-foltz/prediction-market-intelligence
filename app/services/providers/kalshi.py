@@ -1,11 +1,15 @@
 from typing import List, Optional
 
-import httpx
+import logging
+
+from app.services.market_requests import cached_markets, fetch_json
 
 from app.schemas.market import Market, MarketOutcome
 from app.services.providers.base import MarketProvider
 from app.quant.probability import calculate_implied_probability
 
+
+logger = logging.getLogger(__name__)
 
 KALSHI_API_URL = "https://external-api.kalshi.com/trade-api/v2"
 
@@ -74,32 +78,27 @@ class KalshiProvider(MarketProvider):
         limit: int = 10
     ) -> List[Market]:
 
-        params = {
-            "limit": limit,
-            "status": "open"
-        }
-
-        async with httpx.AsyncClient(timeout=15.0) as client:
-
-            response = await client.get(
+        async def load():
+            data = await fetch_json(
                 f"{KALSHI_API_URL}/markets",
-                params=params
+                {"limit": min(limit * 2, 100), "status": "open"},
             )
+            if not isinstance(data, dict) or not isinstance(data.get("markets"), list):
+                raise ValueError("Invalid Kalshi market list")
+            markets = []
+            for raw in data["markets"]:
+                try:
+                    if not isinstance(raw, dict):
+                        raise ValueError("Invalid market record")
+                    if raw.get("market_type", "binary") != "binary":
+                        continue
+                    if raw.get("last_price_dollars") in (None, ""):
+                        continue
+                    markets.append(normalize_kalshi_market(raw))
+                except (ValueError, KeyError, TypeError, OverflowError):
+                    logger.warning("Skipping invalid Kalshi record", exc_info=True)
+                if len(markets) >= limit:
+                    break
+            return markets
 
-            response.raise_for_status()
-
-            data = response.json()
-
-        markets = []
-
-        for raw in data["markets"]:
-
-            if raw.get("market_type", "binary") != "binary":
-                continue
-
-            if raw.get("last_price_dollars") in (None, ""):
-                continue
-
-            markets.append(normalize_kalshi_market(raw))
-
-        return markets
+        return await cached_markets("kalshi", limit, load)

@@ -27,11 +27,12 @@ export interface Market {
 
 export const getMarkets = async (
   provider: string,
-  limit = 30
+  limit = 30,
+  signal?: AbortSignal
 ): Promise<Market[]> => {
   const response = await api.get(
     `/providers/${provider}/markets`,
-    { params: { limit } }
+    { params: { limit }, timeout: 100000, signal }
   );
 
   return response.data;

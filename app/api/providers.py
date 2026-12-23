@@ -1,5 +1,6 @@
 import asyncio
 import httpx
+import logging
 
 from typing import List
 
@@ -11,6 +12,8 @@ from app.services.providers.registry import (
     list_providers
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/providers",
@@ -87,12 +90,14 @@ async def retrieve_provider_markets(
         return await service.get_markets(limit)
 
     except httpx.TimeoutException:
+        logger.warning("Market provider %s timed out", provider, exc_info=True)
         raise HTTPException(
             status_code=504,
             detail="Market provider timed out"
         )
 
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        logger.warning("Market provider %s unavailable", provider, exc_info=True)
         raise HTTPException(
             status_code=502,
             detail="Unable to retrieve provider data"
